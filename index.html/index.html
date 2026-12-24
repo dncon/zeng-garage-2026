@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曾汽修店</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061426;color:white;font-family:Arial,"Microsoft YaHei",sans-serif;overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#061426,#102d4b)}
+header{padding:15px 12px;background:#071426;border-bottom:1px solid #34506a}
+.brand{font-size:23px;font-weight:bold;font-style:italic}
+.brand span{background:#f32645;border-radius:50%;padding:5px 9px;margin-right:8px}
+.weather{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#a8e7ff}
+input{accent-color:#55d6ff;width:100px}
+nav{display:flex;justify-content:space-around;padding:12px 2px;background:#09182c;border-bottom:1px solid #33445b}
+button{border:0;color:#dcecff;background:transparent;font-size:13px;padding:7px 5px}
+button:active,.selected{color:#ffbd64;background:#293044;border-radius:8px}
+.scene{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;perspective:900px;background:radial-gradient(ellipse at 50% 45%,#244b70,#0b2039 65%,#061426);touch-action:pan-y}
+.rain{position:absolute;inset:0;pointer-events:none;opacity:.65;background-image:repeating-linear-gradient(105deg,transparent 0 16px,#a6d9f5 17px,transparent 18px 33px);background-size:100% 100%;animation:rain .25s linear infinite}
+@keyframes rain{to{background-position:0 30px}}
+.ground{position:relative;width:310px;height:240px;transform:rotateX(55deg) rotateZ(-25deg);transform-style:preserve-3d;transition:transform .5s}
+.base{position:absolute;inset:20px 10px 0;background:linear-gradient(135deg,#263f52,#101e30);border:4px solid #64798a;box-shadow:0 18px 25px #0009;transform:translateZ(0)}
+.road{position:absolute;bottom:0;left:0;width:100%;height:48px;background:#273849;border-top:3px solid #a4b6bd}
+.road:after{content:"";position:absolute;top:22px;left:0;width:100%;border-top:2px dashed #f6e5a2}
+.building{position:absolute;left:55px;top:42px;width:205px;height:130px;transform-style:preserve-3d;transition:transform .8s}
+.roof{position:absolute;left:-5px;top:-8px;width:215px;height:135px;background:#25394d;border:4px solid #e0b85e;transform:translateZ(100px);box-shadow:0 0 15px #e5b44b}
+.floor{position:absolute;left:0;top:0;width:205px;height:125px;background:linear-gradient(135deg,#9b7250,#3a5264);border:4px solid #d7a84f;transform:translateZ(0)}
+.front{position:absolute;left:0;top:0;width:205px;height:100px;background:linear-gradient(90deg,#263d50,#4a6470);border:3px solid #d4a44d;transform:translateZ(1px)}
+.windows{position:absolute;inset:12px 8px 15px;background:repeating-linear-gradient(90deg,#183a50 0 18px,#81b7c6 19px 21px,#253e4e 22px 25px);border:3px solid #dba84d}
+.door{position:absolute;bottom:0;left:75px;width:42px;height:62px;background:#173349;border:3px solid #d9a94c}
+.sign{position:absolute;top:-28px;left:14px;width:180px;text-align:center;background:#101a2c;color:#ffe19b;border:3px solid #e5b64f;padding:7px 2px;font-size:17px;font-weight:bold;transform:translateZ(108px);box-shadow:0 3px 8px #000}
+.exploded .roof{transform:translateZ(190px)}
+.exploded .floor{transform:translateZ(0)}
+.exploded .front{transform:translateZ(90px)}
+.exploded .sign{transform:translateZ(210px)}
+.car{position:absolute;bottom:20px;left:30px;font-size:28px;transform:translateZ(12px)}
+.car2{position:absolute;bottom:18px;right:25px;font-size:27px;transform:translateZ(13px)}
+.tree{position:absolute;font-size:27px;transform:translateZ(8px)}
+.t1{left:15px;top:70px}.t2{right:12px;top:70px}
+.lamp{position:absolute;left:15px;bottom:35px;color:#ffe9a1;font-size:23px}
+.exploded .building{transform:translateY(-12px)}
+.hint{padding:12px;text-align:center;color:#b9d5ec;font-size:13px;background:#071426}
+.controls{display:flex;justify-content:center;gap:8px;padding:10px;background:#071426}
+.controls button{border:1px solid #435b73;border-radius:12px;font-size:17px;min-width:48px}
+footer{text-align:center;padding:8px;color:#9db6cd;background:#071426;font-size:12px}
+.night .scene{filter:brightness(.72) saturate(1.2)}
+.sunny .rain{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+ <div class="brand"><span>A</span>曾汽修店</div>
+ <div class="weather">
+  <span id="weatherText">🌧 雨量</span>
+  <input type="range" min="0" max="100" value="65" id="rainLevel">
+  <span id="rainValue">65%</span>
+ </div>
+</header>
+<nav>
+ <button onclick="sunny()">☀️<br>夏季</button>
+ <button onclick="night()">🌙<br>夜晚</button>
+ <button onclick="reset()">⟲<br>复位</button>
+ <button onclick="rotate()">↻<br>旋转</button>
+ <button onclick="movie()">🎞<br>电影</button>
+ <button onclick="explode()">▱<br>组装</button>
+ <button onclick="details()">◇<br>详情</button>
+ <button onclick="demo()">🔧<br>演示</button>
+ <button onclick="sound()">🔊<br>音效</button>
+</nav>
+<main class="scene" id="scene">
+ <div class="rain" id="rain"></div>
+ <div class="ground" id="ground">
+  <div class="base"></div>
+  <div class="road"></div>
+  <div class="tree t1">🌲</div><div class="tree t2">🌲</div>
+  <div class="lamp">💡</div>
+  <div class="building" id="building">
+   <div class="floor"></div>
+   <div class="front"><div class="windows"></div><div class="door"></div></div>
+   <div class="roof"></div>
+   <div class="sign">A 曾汽修店</div>
+  </div>
+  <div class="car">🚙</div><div class="car2">🚕</div>
+ </div>
+</main>
+<div class="hint" id="hint">拖动查看 · 双指缩放 · 点击按钮体验汽修店</div>
+<div class="controls">
+ <button onclick="zoom(1.15)">＋</button>
+ <button onclick="zoom(.87)">－</button>
+ <button onclick="full()">⛶</button>
+</div>
+<footer>曾汽修店 · 3D建筑互动展示</footer>
+</div>
+<script>
+let angle=0,scale=1,open=false;
+const ground=document.getElementById('ground');
+const app=document.getElementById('app');
+const hint=document.getElementById('hint');
+function update(){ground.style.transform=`rotateX(55deg) rotateZ(${-25+angle}deg) scale(${scale})`}
+function rotate(){angle+=30;update();hint.textContent='建筑视角已旋转'}
+function zoom(v){scale=Math.max(.65,Math.min(1.8,scale*v));update()}
+function reset(){angle=0;scale=1;open=false;ground.classList.remove('exploded');update();hint.textContent='已恢复初始状态'}
+function explode(){open=!open;ground.classList.toggle('exploded',open);hint.textContent=open?'建筑结构拆解展示':'建筑已重新组装'}
+function sunny(){app.classList.add('sunny');app.classList.remove('night');hint.textContent='夏季晴天模式'}
+function night(){app.classList.toggle('night');app.classList.remove('sunny');hint.textContent='夜晚灯光模式'}
+function details(){hint.textContent='曾汽修店：双层临街门店，包含维修区、展示区和停车区域。'}
+function demo(){explode();setTimeout(()=>{explode();hint.textContent='建筑演示完成'},1800)}
+function movie(){angle+=180;update();hint.textContent='建筑展示视角切换'}
+function sound(){hint.textContent='音效演示模式（当前为静音）'}
+function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+document.getElementById('rainLevel').oninput=e=>{
+ let v=+e.target.value;
+ document.getElementById('rainValue').textContent=v+'%';
+ document.getElementById('rain').style.opacity=v/100;
+ document.getElementById('weatherText').textContent=v?'🌧 雨量':'☀️ 晴天';
+};
+let start=0;
+document.getElementById('scene').addEventListener('touchstart',e=>{start=e.touches[0].clientX});
+document.getElementById('scene').addEventListener('touchend',e=>{
+ let dx=e.changedTouches[0].clientX-start;
+ if(Math.abs(dx)>20){angle+=dx>0?15:-15;update()}
+});
+</script>
+</body>
+</html>
